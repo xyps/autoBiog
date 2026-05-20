@@ -1,0 +1,29 @@
+workflows:
+  ios-build:
+    name: iOS Build
+    max_build_duration: 120
+    environment:
+      variables:
+        XCODE_SCHEME: "AutoBiog"
+        APP_ID: "com.autobiog.app"
+    scripts:
+      - name: Resolve dependencies
+        script: |
+          cd $CM_BUILD_DIR
+          swift package resolve
+      - name: Generate Xcode project
+        script: |
+          cd $CM_BUILD_DIR
+          swift package generate-xcodeproj --output-path . 2>/dev/null || true
+          ls -la
+      - name: Build iOS
+        script: |
+          cd $CM_BUILD_DIR
+          if [ -f "AutoBiog.xcodeproj" ]; then
+            xcodebuild -project AutoBiog.xcodeproj -scheme AutoBiog -configuration Release build CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+          else
+            swift build
+          fi
+    artifacts:
+      - ./**/build/**/*.ipa
+      - ./**/build/**/*.app
